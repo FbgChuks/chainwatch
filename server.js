@@ -616,6 +616,16 @@ cron.schedule('*/5 * * * *', async () => {
     console.error('❌ Scheduled check failed:', err);
   }
 });
+// Keep-alive ping (add after your cron job)
+const APP_URL = process.env.APP_URL;
+if (APP_URL) {
+  cron.schedule('*/10 * * * *', async () => {
+    try {
+      await axios.get(`${APP_URL}/api/wallets`);
+      console.log('🏓 Keep-alive ping sent');
+    } catch (e) {}
+  });
+}
 
 // Routes
 app.get('/', async (req, res) => {
