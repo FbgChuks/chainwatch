@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>ChainWatch - Wallet Watcher</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0e27;
+      color: #e2e8f0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .header-text h1 {
+      font-size: 28px;
+      margin-bottom: 2px;
+    }
+
+    .header-text p {
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    /* Alert Messages */
+    .alert-message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .alert-success {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      padding: 24px;
+      border-radius: 12px;
+    }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+
+    .stat-icon.wallets {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+    }
+
+    .stat-icon.transactions {
+      background: rgba(168, 85, 247, 0.1);
+      color: #a855f7;
+    }
+
+    .stat-icon.networks {
+      background: rgba(251, 146, 60, 0.1);
+      color: #fb923c;
+    }
+
+    .stat-number {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Main Content */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    /* Wallets Section */
+    .wallets-section {
+      grid-column: 1;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .add-btn {
+      background: #06b6d4;
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .add-btn:hover {
+      background: #22d3ee;
+    }
+
+    .wallets-list {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .wallet-item {
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border-left: 3px solid #06b6d4;
+    }
+
+    .wallet-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .wallet-coin {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .coin-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #06b6d4;
+    }
+
+    .wallet-address {
+      font-family: monospace;
+      font-size: 13px;
+      color: #cbd5e1;
+      word-break: break-all;
+    }
+
+    .empty-wallets {
+      text-align: center;
+      padding: 40px 20px;
+      color: #64748b;
+    }
+
+    .empty-wallets p {
+      font-size: 14px;
+    }
+
+    /* Transactions Section */
+    .transactions-section {
+      grid-column: 2;
+    }
+
+    .transactions-box {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    /* API Keys Section */
+    .api-section {
+      grid-column: 1 / -1;
+      margin-top: 20px;
+    }
+
+    .api-box {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .api-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .api-icon {
+      font-size: 20px;
+    }
+
+    .api-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .api-description {
+      color: #94a3b8;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .api-item {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .api-item-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #06b6d4;
+      margin-bottom: 4px;
+    }
+
+    .api-item-desc {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 400px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .form-group input,
+    .form-group select {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #06b6d4;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: #06b6d4;
+      color: #000;
+    }
+
+    .btn-primary:hover {
+      background: #22d3ee;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .btn-small {
+      flex: none;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .divider {
+      border-top: 1px solid #334155;
+      margin: 16px 0;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">👁️</div>
+      <div class="header-text">
+        <h1>ChainWatch</h1>
+        <p>Multi-chain wallet monitor</p>
+      </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <% if (success) { %>
+      <div class="alert-message alert-success">✅ <%= success %></div>
+    <% } %>
+    <% if (error) { %>
+      <div class="alert-message alert-error">❌ <%= error %></div>
+    <% } %>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon wallets">💼</div>
+        <div class="stat-number"><%= wallets.length %></div>
+        <div class="stat-label">Wallets Watched</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon transactions">📈</div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">Transactions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon networks">🔔</div>
+        <div class="stat-number">5</div>
+        <div class="stat-label">Networks</div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Wallets Section -->
+      <div class="wallets-section">
+        <div class="section-header">
+          <h2>Watched Wallets</h2>
+          <button class="add-btn" onclick="openModal()">+ Add Wallet</button>
+        </div>
+
+        <div class="wallets-list">
+          <% if (wallets.length > 0) { %>
+            <% wallets.forEach((wallet) => { %>
+              <div class="wallet-item">
+                <div class="wallet-coin">
+                  <span class="coin-icon"></span>
+                  <strong><%= wallet.coin %></strong>
+                  <span style="color: #64748b;">-</span>
+                  <span style="color: #94a3b8;"><%= wallet.label %></span>
+                </div>
+                <div class="wallet-address"><%= wallet.address %></div>
+                <div style="display: flex; gap: 8px; margin-top: 12px; font-size: 12px;">
+                  <span style="color: #06b6d4;">📊 <%= wallet.balance %></span>
+                  <span style="color: #4ade80;">💵 $<%= wallet.value %></span>
+                  <button type="button" class="add-btn btn-small" style="margin-left: auto;"
+                    onclick="openWalletModal('<%= wallet.id %>', '<%= wallet.label %>', '<%= wallet.coin %>')">⚙️ Setup</button>
+                  <form method="POST" action="/remove-wallet" style="display: inline;">
+                    <input type="hidden" name="id" value="<%= wallet.id %>">
+                    <button type="submit"
+                      style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 12px;">✕ Remove</button>
+                  </form>
+                </div>
+              </div>
+            <% }); %>
+          <% } else { %>
+            <div class="empty-wallets">
+              <p>No wallets added yet</p>
+              <p style="font-size: 12px; margin-top: 8px;">Click "Add Wallet" to get started</p>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Info Section -->
+      <div class="transactions-section">
+        <div class="transactions-box">
+          <h3 style="margin-bottom: 12px; color: #cbd5e1;">📱 Telegram Setup</h3>
+          <p style="font-size: 13px; color: #94a3b8; line-height: 1.6;">
+            <strong style="color: #e2e8f0;">Step 1:</strong> Open Telegram and search for @ChainWatchBot<br><br>
+            <strong style="color: #e2e8f0;">Step 2:</strong> Send /start to get your Chat ID<br><br>
+            <strong style="color: #e2e8f0;">Step 3:</strong> Click "Setup" on a wallet to add alerts & notifications<br><br>
+            <strong style="color: #e2e8f0;">Step 4:</strong> You'll get instant alerts when balances change! 🔔
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Keys Section -->
+    <div class="api-section">
+      <div class="api-box">
+        <div class="api-header">
+          <span class="api-icon">🔑</span>
+          <span class="api-title">API Keys Required for Real-Time Monitoring</span>
+        </div>
+        <p class="api-description">To enable live transaction monitoring, you'll need free API keys:</p>
+        <div class="api-grid">
+          <div class="api-item">
+            <div class="api-item-title">Etherscan</div>
+            <div class="api-item-desc">ETH transactions</div>
+          </div>
+          <div class="api-item">
+            <div class="api-item-title">BscScan</div>
+            <div class="api-item-desc">BNB transactions</div>
+          </div>
+          <div class="api-item">
+            <div class="api-item-title">BlockCypher</div>
+            <div class="api-item-desc">BTC transactions</div>
+          </div>
+          <div class="api-item">
+            <div class="api-item-title">XRPL API</div>
+            <div class="api-item-desc">XRP (no key needed)</div>
+          </div>
+          <div class="api-item">
+            <div class="api-item-title">Horizon API</div>
+            <div class="api-item-desc">XLM (no key needed)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Wallet Modal -->
+  <div class="modal" id="walletModal">
+    <div class="modal-content">
+      <div class="modal-header">Add New Wallet</div>
+      <form method="POST" action="/add-wallet" class="modal-form">
+        <div class="form-group">
+          <label>Cryptocurrency</label>
+          <select name="coin" required>
+            <option value="">Select a coin...</option>
+            <option value="btc">Bitcoin (BTC)</option>
+            <option value="eth">Ethereum (ETH)</option>
+            <option value="xrp">Ripple (XRP)</option>
+            <option value="xlm">Stellar (XLM)</option>
+            <option value="bnb">Binance Coin (BNB)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Wallet Address</label>
+          <input type="text" name="address" placeholder="Enter wallet address" required>
+        </div>
+        <div class="form-group">
+          <label>Label (optional)</label>
+          <input type="text" name="label" placeholder="e.g., My Trading Wallet">
+        </div>
+        <div class="modal-buttons">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Wallet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Combined Alert & Notification Modal -->
+  <div class="modal" id="walletAlertModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header" id="walletAlertTitle">Setup Alerts & Notifications</div>
+
+      <!-- Create Alert Form -->
+      <div class="section-title">📢 Create Alert</div>
+      <input type="hidden" id="walletId">
+      <div class="modal-form" style="margin-bottom: 20px;">
+        <div class="form-group">
+          <label>Alert Type</label>
+          <select id="alertType" onchange="toggleThreshold()" required>
+            <option value="">Select alert type...</option>
+            <option value="balance_increase">💹 Balance Increased</option>
+            <option value="balance_decrease">📉 Balance Decreased</option>
+            <option value="balance_change">⚡ Balance Changed By %</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="thresholdGroup" style="display: none;">
+          <label>Change Threshold (%)</label>
+          <input type="number" id="threshold" step="0.1" placeholder="e.g., 5" min="0.1">
+        </div>
+
+        <div class="form-group">
+          <label>📧 Email Address</label>
+          <input type="email" id="emailInput" placeholder="your@email.com">
+        </div>
+
+        <div class="form-group">
+          <label>📱 Telegram Chat ID</label>
+          <p style="font-size: 11px; color: #64748b; margin-bottom: 6px;">
+            Get it by messaging @ChainWatchBot /start
+          </p>
+          <input type="text" id="telegramInput" placeholder="123456789">
+        </div>
+
+        <button class="btn btn-primary" onclick="createAlertWithNotifications()">Create Alert</button>
+      </div>
+
+      <!-- Close Button -->
+      <div class="modal-buttons" style="margin-top: 20px;">
+        <button type="button" class="btn btn-secondary" onclick="closeWalletModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openModal() {
+      document.getElementById('walletModal').classList.add('active');
+    }
+    function closeModal() {
+      document.getElementById('walletModal').classList.remove('active');
+    }
+
+    function openWalletModal(walletId, label, coin) {
+      document.getElementById('walletId').value = walletId;
+      document.getElementById('walletAlertTitle').textContent = `Setup Alerts & Notifications for ${label} (${coin})`;
+      document.getElementById('walletAlertModal').classList.add('active');
+    }
+    function closeWalletModal() {
+      document.getElementById('walletAlertModal').classList.remove('active');
+    }
+
+    function toggleThreshold() {
+      const type = document.getElementById('alertType').value;
+      const group = document.getElementById('thresholdGroup');
+      group.style.display = type === 'balance_change' ? 'block' : 'none';
+    }
+
+    function createAlertWithNotifications() {
+      const walletId = document.getElementById('walletId').value;
+      const alertType = document.getElementById('alertType').value;
+      const threshold = document.getElementById('threshold').value;
+      const email = document.getElementById('emailInput').value;
+      const telegramId = document.getElementById('telegramInput').value;
+
+      if (!alertType) {
+        alert('Please select an alert type');
+        return;
+      }
+
+      if (alertType === 'balance_change' && !threshold) {
+        alert('Please enter a threshold percentage');
+        return;
+      }
+
+      if (!email && !telegramId) {
+        alert('Please enter at least one notification method (email or telegram)');
+        return;
+      }
+
+      // Create alert first
+      const alertForm = document.createElement('form');
+      alertForm.method = 'POST';
+      alertForm.action = '/add-alert';
+      alertForm.innerHTML = `
+        <input type="hidden" name="wallet_id" value="${walletId}">
+        <input type="hidden" name="alert_type" value="${alertType}">
+        <input type="hidden" name="threshold" value="${threshold || ''}">
+      `;
+      document.body.appendChild(alertForm);
+      alertForm.submit();
+      document.body.removeChild(alertForm);
+
+      // Add email notification if provided
+      if (email) {
+        setTimeout(() => {
+          const emailForm = document.createElement('form');
+          emailForm.method = 'POST';
+          emailForm.action = '/add-notification';
+          emailForm.innerHTML = `
+            <input type="hidden" name="wallet_id" value="${walletId}">
+            <input type="hidden" name="type" value="email">
+            <input type="hidden" name="value" value="${email}">
+          `;
+          document.body.appendChild(emailForm);
+          emailForm.submit();
+          document.body.removeChild(emailForm);
+        }, 500);
+      }
+
+      // Add telegram notification if provided
+      if (telegramId) {
+        setTimeout(() => {
+          const telegramForm = document.createElement('form');
+          telegramForm.method = 'POST';
+          telegramForm.action = '/add-notification';
+          telegramForm.innerHTML = `
+            <input type="hidden" name="wallet_id" value="${walletId}">
+            <input type="hidden" name="type" value="telegram">
+            <input type="hidden" name="value" value="${telegramId}">
+          `;
+          document.body.appendChild(telegramForm);
+          telegramForm.submit();
+          document.body.removeChild(telegramForm);
+        }, 1000);
+      }
+    }
+
+    document.getElementById('walletModal').addEventListener('click', (e) => {
+      if (e.target.id === 'walletModal') closeModal();
+    });
+    document.getElementById('walletAlertModal').addEventListener('click', (e) => {
+      if (e.target.id === 'walletAlertModal') closeWalletModal();
+    });
+  </script>
+</body>
+
+</html>
